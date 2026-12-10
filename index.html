@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#003B7A" />
+  <title>Checklist Pre-Operacional | Softys</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Librerías para generación de PDF corporativo -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --navy-dark: #002F65;
+      --navy: #004691;
+      --navy-btn: #004793;
+      --navy-btn-hover: #003570;
+      --teal: #009FB4;
+      --teal-bright: #00B5CC;
+      --teal-soft: #E5F6F8;
+      --teal-border: #BCE6EC;
+      --bg-page: #EEF6FA;
+      --card-bg: #FFFFFF;
+      --text-dark: #102542;
+      --text-muted: #5C6F84;
+      --text-light: #8C9BA5;
+      --border-light: #D5E3EE;
+      --danger: #C62828;
+      --danger-bg: #FDECEA;
+      --danger-border: #F5C2C0;
+      --shadow-card: 0 12px 32px rgba(0, 47, 101, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: #FFFFFF;
+      padding: 16px 20px 14px;
+      border-bottom: 4px solid var(--teal-bright);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(0, 47, 101, 0.15);
+    }
+
+    .header-top {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title-group {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .header-title-group.centered {
+      text-align: center;
+    }
+
+    .app-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #D8ECF8;
+      margin-top: 4px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--teal-bright);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .status-dot.syncing {
+      background-color: #FFD166;
+      animation: pulse 1.2s infinite;
+    }
+
+    .status-dot.error {
+      background-color: #FF6B6B;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .user-pill-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #27D3E8, #009FB4);
+      flex-shrink: 0;
+    }
+
+    .header-progress {
+      max-width: 640px;
+      margin: 12px auto 0;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #E3F2FD;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1AD1E8 0%, #00B5CC 100%);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+      flex: 1;
+    }
+
+    .main-container.with-sticky-footer {
+      padding-bottom: 120px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(213, 227, 238, 0.7);
+    }
+
+    .step-heading {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin-bottom: 6px;
+    }
+
+    .step-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .softys-logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .softys-logo-img {
+      max-height: 68px;
+      width: auto;
+      max-width: 210px;
+      object-fit: contain;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 7px;
+    }
+
+    .input-control, .select-control, .textarea-control {
+      width: 100%;
+      padding: 13px 15px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      color: var(--text-dark);
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--border-light);
+      border-radius: 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .select-control {
+      border-color: var(--navy);
+      font-weight: 600;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23002F65' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 40px;
+    }
+
+    .input-control:focus, .select-control:focus, .textarea-control:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0, 159, 180, 0.14);
+    }
+
+    .input-control::placeholder, .textarea-control::placeholder {
+      color: var(--text-light);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 14px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--navy-btn);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(0, 71, 147, 0.24);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--navy-btn-hover);
+    }
+
+    .btn-teal {
+      background-color: var(--teal);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(0, 159, 180, 0.24);
+      margin-bottom: 10px;
+    }
+
+    .btn-teal:hover {
+      background-color: #008596;
+    }
+
+    .btn-secondary {
+      background-color: #FFFFFF;
+      color: var(--navy-dark);
+      border: 1.5px solid var(--border-light);
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #F6FAFD;
+    }
+
+    .alert-error {
+      margin-top: 14px;
+      background-color: var(--danger-bg);
+      border: 1.5px solid var(--danger-border);
+      color: var(--danger);
+      padding: 13px 15px;
+      border-radius: 13px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .equipment-preview-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background-color: #F5F9FC;
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+
+    .equipment-thumb-box {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      background-color: #E4F2FA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .equipment-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .equipment-info-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      line-height: 1.25;
+    }
+
+    .equipment-info-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    .section-header {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 20px 0 10px;
+    }
+
+    .section-header:first-child {
+      margin-top: 2px;
+    }
+
+    .check-item-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--teal-border);
+      border-radius: 16px;
+      padding: 14px 15px;
+      margin-bottom: 10px;
+      box-shadow: 0 3px 10px rgba(0, 47, 101, 0.03);
+      transition: border-color 0.2s;
+    }
+
+    .check-item-card.has-nok {
+      border-color: var(--danger-border);
+      background-color: #FFFDFD;
+    }
+
+    .check-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .check-item-text {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.35;
+      flex: 1;
+    }
+
+    .check-item-num {
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 3px;
+    }
+
+    .toggle-group {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn {
+      min-width: 58px;
+      height: 40px;
+      border-radius: 11px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 800;
+      border: 1.5px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.active-ok {
+      background-color: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(0, 159, 180, 0.28);
+    }
+
+    .toggle-btn.active-nok {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(198, 40, 40, 0.25);
+    }
+
+    .nok-panel {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--danger-border);
+    }
+
+    .obs-panel {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--teal-border);
+    }
+
+    .nok-hint {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--danger);
+      margin-bottom: 6px;
+    }
+
+    .photo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--teal-soft);
+      color: var(--navy-dark);
+      border: 1px solid var(--teal-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .photo-btn.danger-photo {
+      background-color: #FFF4F4;
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .photo-preview-wrap {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .photo-preview-img {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1.5px solid var(--teal);
+    }
+
+    .photo-remove-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border-light);
+      padding: 10px 14px 14px;
+      z-index: 45;
+      box-shadow: 0 -6px 20px rgba(0, 47, 101, 0.06);
+    }
+
+    .sticky-footer-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .btn-submit-left {
+      width: auto;
+      min-width: 195px;
+      max-width: 58%;
+      padding: 13px 18px;
+      font-size: 0.9rem;
+    }
+
+    .success-icon-circle {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background-color: #C9EEF4;
+      color: var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px auto 18px;
+    }
+
+    .success-title {
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 16px;
+    }
+
+    .summary-list {
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.75;
+      margin-bottom: 22px;
+    }
+
+    .summary-list strong {
+      color: var(--text-dark);
+      font-weight: 700;
+    }
+
+    .people-illustration-wrap {
+      margin-top: 22px;
+      text-align: center;
+      width: 100%;
+    }
+
+    .people-illustration-wrap svg {
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .corporate-slogan {
+      margin-top: 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+
+    .corporate-slogan span {
+      color: var(--teal);
+    }
+
+    .creator-watermark {
+      position: fixed;
+      left: 14px;
+      bottom: 12px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: rgba(0, 47, 101, 0.45);
+      pointer-events: none;
+      z-index: 60;
+      letter-spacing: 0.2px;
+    }
+
+    body.has-footer .creator-watermark {
+      bottom: 72px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div id="headerTitleGroup" class="header-title-group centered">
+        <div class="app-title">CHECKLIST PRE-OPERACIONAL</div>
+        <div class="status-badge">
+          <span id="statusDot" class="status-dot syncing"></span>
+          <span id="statusText">Sincronizando catálogo...</span>
+        </div>
+      </div>
+      <div id="userPill" class="user-pill hidden">
+        <span class="user-pill-dot"></span>
+        <span id="userPillName">Operador</span>
+      </div>
+    </div>
+
+    <div id="headerProgress" class="header-progress hidden">
+      <div class="progress-meta">
+        <span id="progressCountText">0 de 26 ítems completados</span>
+        <span id="progressPercentText">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressBarFill" class="progress-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContainer" class="main-container">
+
+    <!-- PASO 1: IDENTIFICACIÓN DEL OPERADOR -->
+    <section id="step1View">
+      <div class="card">
+        <div class="softys-logo-wrap">
+          <img id="softysLogoImg" src="logo-softys.png" alt="Logo Softys" class="softys-logo-img" />
+        </div>
+
+        <h1 class="step-heading">1. Identificación del Operador</h1>
+        <p class="step-subtitle">Ingresa tu número de DNI para habilitar la inspección de equipo.</p>
+
+        <div class="field-group">
+          <label class="field-label" for="dniInput">Número de DNI (8 dígitos)</label>
+          <input
+            type="tel"
+            id="dniInput"
+            class="input-control"
+            maxlength="8"
+            inputmode="numeric"
+            placeholder="Ej. 75417072"
+            autocomplete="off"
+          />
+        </div>
+
+        <button id="btnValidateDni" type="button" class="btn btn-primary">Continuar</button>
+
+        <div id="dniErrorBox" class="alert-error hidden">
+          DNI no autorizado. Comunícate con el supervisor de turno.
+        </div>
+      </div>
+
+      <div class="people-illustration-wrap">
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Cuidamos lo que queremos">
+          <defs>
+            <linearGradient id="p1GradStart" x1="20" y1="20" x2="80" y2="115" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#5B9BD5"/>
+              <stop offset="0.55" stop-color="#1E62A8"/>
+              <stop offset="1" stop-color="#003B7A"/>
+            </linearGradient>
+            <linearGradient id="p2GradStart" x1="100" y1="10" x2="195" y2="115" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#2889A8"/>
+              <stop offset="0.6" stop-color="#1A6E8C"/>
+              <stop offset="1" stop-color="#6CB8CE"/>
+            </linearGradient>
+            <linearGradient id="p3GradStart" x1="210" y1="15" x2="285" y2="115" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#00ACC1"/>
+              <stop offset="0.65" stop-color="#008CA3"/>
+              <stop offset="1" stop-color="#00559E"/>
+            </linearGradient>
+            <linearGradient id="p4GradStart" x1="295" y1="20" x2="405" y2="115" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#00ACC1"/>
+              <stop offset="0.65" stop-color="#00899E"/>
+              <stop offset="1" stop-color="#005E73"/>
+            </linearGradient>
+          </defs>
+          <g>
+            <circle cx="54" cy="40" r="13" fill="#4A89C8"/>
+            <path d="M41 34C44 26 57 25 65 31L71 28L66 36H41V34Z" fill="#18599D"/>
+            <path d="M48 41C50 45 58 45 60 41" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M26 28C31 44 39 53 45 59L38 112H51L54 84L58 112H71L64 59C70 53 77 44 82 28C84 23 77 21 75 26C70 38 64 46 54 46C44 46 38 38 34 26C32 21 25 23 26 28Z" fill="url(#p1GradStart)"/>
+            <path d="M44 66L65 61L71 112H58L54 84L51 112H38L44 66Z" fill="#003B7A" opacity="0.72"/>
+          </g>
+          <g>
+            <path d="M132 34C132 21 141 15 148 15C156 15 164 21 164 34C164 40 161 44 158 45H138C135 44 132 40 132 34Z" fill="#1C7796"/>
+            <circle cx="148" cy="34" r="12" fill="#2A8AA8"/>
+            <path d="M136 28C141 24 154 24 160 28" stroke="#1C7796" stroke-width="5" stroke-linecap="round"/>
+            <path d="M142 36C145 40 151 40 154 36" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M104 14C110 34 121 46 133 52L127 112H143L148 83L153 112H169L163 52C177 47 191 41 201 33C205 29 200 23 195 26C184 34 171 39 148 39C132 39 120 29 113 11C111 6 102 9 104 14Z" fill="url(#p2GradStart)"/>
+            <path d="M131 69L165 62L169 112H153L148 83L143 112H127L131 69Z" fill="#7AC3D6" opacity="0.82"/>
+          </g>
+          <g>
+            <circle cx="246" cy="36" r="13" fill="#00A3B8"/>
+            <path d="M234 29C239 22 252 21 260 28L255 34H234V29Z" fill="#007F96"/>
+            <path d="M240 38C243 42 250 42 253 38" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M215 15C216 37 224 49 231 56V112H262V62C269 68 273 84 274 112H284C283 78 276 58 260 51C253 48 245 48 238 47C231 41 226 30 225 14C224 8 215 9 215 15Z" fill="url(#p3GradStart)"/>
+            <path d="M262 62C269 68 273 84 274 112H284C283 78 276 58 260 51L248 73L262 84V62Z" fill="#00559E" opacity="0.88"/>
+          </g>
+          <g>
+            <path d="M336 31C325 27 315 29 309 36C318 37 327 36 335 33Z" fill="#00899E"/>
+            <circle cx="348" cy="36" r="13" fill="#00A3B8"/>
+            <path d="M342 38C345 42 352 42 355 38" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M300 45C314 54 328 59 338 61L331 112H371L362 60C376 53 389 41 398 25C401 20 394 16 390 21C380 35 367 44 349 45C333 45 319 41 306 36C300 34 295 42 300 45Z" fill="url(#p4GradStart)"/>
+            <path d="M336 74L362 60L371 112H331L336 74Z" fill="#00667A" opacity="0.78"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- PASO 2: SELECCIÓN DE EQUIPO -->
+    <section id="step2View" class="hidden">
+      <div class="card">
+        <h2 class="step-heading">2. Selección de Equipo</h2>
+
+        <div class="field-group" style="margin-top: 14px;">
+          <label class="field-label" for="equipmentSelect">Equipo a inspeccionar</label>
+          <select id="equipmentSelect" class="select-control"></select>
+        </div>
+
+        <div class="equipment-preview-card">
+          <div class="equipment-thumb-box">
+            <img id="equipPreviewImg" src="01_montacargas_yale_lateral.png" alt="Equipo seleccionado" />
+          </div>
+          <div>
+            <div id="equipPreviewTitle" class="equipment-info-title">MY-144 (Montacargas)</div>
+            <div id="equipPreviewSub" class="equipment-info-sub">MTC Yale 1.75 Tn</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <label class="field-label" for="horometroInput">Indique el horómetro (horas)</label>
+            <input
+              type="number"
+              step="0.1"
+              id="horometroInput"
+              class="input-control"
+              placeholder="Ej. 1245.5"
+            />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="nivelInput">Porcentaje de batería (1 - 100%)</label>
+            <input
+              type="number"
+              min="1"
+              max="100"
+              id="nivelInput"
+              class="input-control"
+              placeholder="1 - 100"
+            />
+          </div>
+        </div>
+
+        <button id="btnStartChecklist" type="button" class="btn btn-primary" style="margin-top: 6px;">
+          Iniciar Inspección
+        </button>
+
+        <button id="btnChangeDni" type="button" class="btn btn-secondary">
+          Cambiar DNI
+        </button>
+      </div>
+    </section>
+
+    <!-- PASO 3: EJECUCIÓN DEL CHECKLIST -->
+    <section id="step3View" class="hidden">
+      <div id="checklistItemsContainer"></div>
+
+      <div class="card" style="margin-top: 16px;" id="extraObsCard">
+        <div class="check-item-row">
+          <div class="check-item-text">
+            ¿Se encontró alguna observación adicional?
+          </div>
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn" id="btnObsSi">SÍ</button>
+            <button type="button" class="toggle-btn" id="btnObsNo">NO</button>
+          </div>
+        </div>
+
+        <div id="extraObsPanel" class="obs-panel hidden">
+          <label class="field-label" for="generalObsInput">
+            Describe la observación adicional (obligatorio):
+          </label>
+          <textarea
+            id="generalObsInput"
+            class="textarea-control"
+            rows="3"
+            placeholder="Escribe aquí el detalle de la observación encontrada..."
+          ></textarea>
+
+          <input type="file" id="generalPhotoInput" accept="image/*" capture="environment" class="hidden" />
+          <button type="button" id="btnTriggerGeneralPhoto" class="photo-btn">
+            <span>📷</span> Tomar foto adicional (Opcional)
+          </button>
+
+          <div id="generalPhotoPreviewWrap" class="photo-preview-wrap hidden">
+            <img id="generalPhotoPreviewImg" class="photo-preview-img" src="" alt="Vista previa" />
+            <button type="button" id="btnRemoveGeneralPhoto" class="photo-remove-btn">Quitar foto</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 4: CONFIRMACIÓN Y DESCARGA DE PDF -->
+    <section id="step4View" class="hidden">
+      <div class="card">
+        <div class="success-icon-circle">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+
+        <h2 class="success-title">¡Checklist Registrado!</h2>
+
+        <div class="summary-list">
+          <div><strong>Folio:</strong> <span id="sumFolio">-</span></div>
+          <div><strong>Equipo:</strong> <span id="sumEquipo">-</span></div>
+          <div><strong>Operador:</strong> <span id="sumOperador">-</span></div>
+          <div><strong>Estado:</strong> <span id="sumEstado">-</span></div>
+          <div><strong>Fecha:</strong> <span id="sumFecha">-</span></div>
+        </div>
+
+        <button id="btnDownloadPdf" type="button" class="btn btn-teal">
+          📄 Descargar Reporte PDF
+        </button>
+
+        <button id="btnNewChecklist" type="button" class="btn btn-primary">
+          Realizar otro Checklist
+        </button>
+      </div>
+
+      <div class="people-illustration-wrap">
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Cuidamos lo que queremos">
+          <defs>
+            <linearGradient id="p1GradEnd" x1="20" y1="20" x2="80" y2="115" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#5B9BD5"/>
+              <stop offset="0.55" stop-color="#1E62A8"/>
+              <stop offset="1" stop-color="#003B7A"/>
+            </linearGradient>
+            <linearGradient id="p2GradEnd" x1="100" y1="10" x2="195" y2="115" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#2889A8"/>
+              <stop offset="0.6" stop-color="#1A6E8C"/>
+              <stop offset="1" stop-color="#6CB8CE"/>
+            </linearGradient>
+            <linearGradient id="p3GradEnd" x1="210" y1="15" x2="285" y2="115" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#00ACC1"/>
+              <stop offset="0.65" stop-color="#008CA3"/>
+              <stop offset="1" stop-color="#00559E"/>
+            </linearGradient>
+            <linearGradient id="p4GradEnd" x1="295" y1="20" x2="405" y2="115" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#00ACC1"/>
+              <stop offset="0.65" stop-color="#00899E"/>
+              <stop offset="1" stop-color="#005E73"/>
+            </linearGradient>
+          </defs>
+          <g>
+            <circle cx="54" cy="40" r="13" fill="#4A89C8"/>
+            <path d="M41 34C44 26 57 25 65 31L71 28L66 36H41V34Z" fill="#18599D"/>
+            <path d="M48 41C50 45 58 45 60 41" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M26 28C31 44 39 53 45 59L38 112H51L54 84L58 112H71L64 59C70 53 77 44 82 28C84 23 77 21 75 26C70 38 64 46 54 46C44 46 38 38 34 26C32 21 25 23 26 28Z" fill="url(#p1GradEnd)"/>
+            <path d="M44 66L65 61L71 112H58L54 84L51 112H38L44 66Z" fill="#003B7A" opacity="0.72"/>
+          </g>
+          <g>
+            <path d="M132 34C132 21 141 15 148 15C156 15 164 21 164 34C164 40 161 44 158 45H138C135 44 132 40 132 34Z" fill="#1C7796"/>
+            <circle cx="148" cy="34" r="12" fill="#2A8AA8"/>
+            <path d="M136 28C141 24 154 24 160 28" stroke="#1C7796" stroke-width="5" stroke-linecap="round"/>
+            <path d="M142 36C145 40 151 40 154 36" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M104 14C110 34 121 46 133 52L127 112H143L148 83L153 112H169L163 52C177 47 191 41 201 33C205 29 200 23 195 26C184 34 171 39 148 39C132 39 120 29 113 11C111 6 102 9 104 14Z" fill="url(#p2GradEnd)"/>
+            <path d="M131 69L165 62L169 112H153L148 83L143 112H127L131 69Z" fill="#7AC3D6" opacity="0.82"/>
+          </g>
+          <g>
+            <circle cx="246" cy="36" r="13" fill="#00A3B8"/>
+            <path d="M234 29C239 22 252 21 260 28L255 34H234V29Z" fill="#007F96"/>
+            <path d="M240 38C243 42 250 42 253 38" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M215 15C216 37 224 49 231 56V112H262V62C269 68 273 84 274 112H284C283 78 276 58 260 51C253 48 245 48 238 47C231 41 226 30 225 14C224 8 215 9 215 15Z" fill="url(#p3GradEnd)"/>
+            <path d="M262 62C269 68 273 84 274 112H284C283 78 276 58 260 51L248 73L262 84V62Z" fill="#00559E" opacity="0.88"/>
+          </g>
+          <g>
+            <path d="M336 31C325 27 315 29 309 36C318 37 327 36 335 33Z" fill="#00899E"/>
+            <circle cx="348" cy="36" r="13" fill="#00A3B8"/>
+            <path d="M342 38C345 42 352 42 355 38" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M300 45C314 54 328 59 338 61L331 112H371L362 60C376 53 389 41 398 25C401 20 394 16 390 21C380 35 367 44 349 45C333 45 319 41 306 36C300 34 295 42 300 45Z" fill="url(#p4GradEnd)"/>
+            <path d="M336 74L362 60L371 112H331L336 74Z" fill="#00667A" opacity="0.78"/>
+          </g>
+        </svg>
+        <p class="corporate-slogan">
+          Cuidamos lo que queremos. <span>Haciendo lo que nos cuida.</span>
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="stickyFooter" class="sticky-footer hidden">
+    <div class="sticky-footer-inner">
+      <button id="btnSubmitChecklist" type="button" class="btn btn-primary btn-submit-left">
+        Enviar Checklist
+      </button>
+    </div>
+  </div>
+
+  <div class="creator-watermark">Plataforma creada por Diego Ruiz</div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN DE ENDPOINTS Y PUENTE GOOGLE APPS SCRIPT
+    // =========================================================================
+    const GIST_ID = "0fc91d8530286cbc0dbaede2d3539141";
+    const GITHUB_GIST_API_URL = `https://api.github.com/gists/${GIST_ID}`;
+    const GITHUB_GIST_RAW_BASE = `https://gist.githubusercontent.com/raw/${GIST_ID}`;
+
+    const APPS_SCRIPT_BRIDGE_URL = "https://script.google.com/macros/s/AKfycbw9yhjKgzjXJv-KtAgnhkyI94Okuwp0oIpkbVVORfjjujhJytFJkaBiXqc1kJ5q4bNk1w/exec";
+
+    const QID_JSON_DATOS = "r649f76de9d2444759a15e4678357a6a1";
+    const QID_JSON_ITEMS = "r68a4075579a9425399ce80bdfe95de4e";
+    const QID_JSON_FOTOS = "r8d1878d01cbb43b6b8f795f27a954999";
+
+    // =========================================================================
+    // 2. RESPALDO LOCAL
+    // =========================================================================
+    const FALLBACK_CATALOG = {
+      operadores: [{ dni: "75417072", nombre: "Diego Ruiz" }],
+      equipos: [
+        { codigo: "MY-144", descripcion: "MTC Yale 1.75 Tn", tipo: "Montacargas", marca: "Yale" },
+        { codigo: "EXE-273", descripcion: "MTC Toyota FAR 7 Tn", tipo: "Montacargas", marca: "Toyota" },
+        { codigo: "TY-41", descripcion: "Transp. Yale", tipo: "Transpaleta", marca: "Yale" },
+        { codigo: "TYT-01", descripcion: "Transp. Toyota", tipo: "Transpaleta", marca: "Toyota" }
+      ]
+    };
+
+    // =========================================================================
+    // 3. MAPEO EXACTO DE LOS 33 CAMPOS DE SHAREPOINT + CRITICIDAD PARA PDF
+    // =========================================================================
+    const ALL_ITEM_KEYS = [
+      "Limpieza", "Chasis", "EstructuraCabina", "Asiento", "RespaldarBambu",
+      "DisplayPantalla", "ChapaLlave", "RuedasDelanteras", "RuedasTraseras",
+      "HorquillasClamp", "BateriaInterna", "Cargador", "AsasBateriaCargador",
+      "Mangueras", "Cadenas", "Parrilla", "Timon", "Extintor", "Espejos",
+      "LucesPerimetrales", "BlueSpot", "AlarmaRetroceso", "Cinturon", "Frenos",
+      "Circulina", "Claxon", "PlataformaAbatible", "Manubrio", "BrazosSoporte",
+      "RuedasInternas", "BotonFrenoEmergencia", "BotonElevacionDescenso", "CablesEquipo"
+    ];
+
+    // GLOSARIO EXACTO PARA MONTACARGAS (26 ÍTEMS)
+    const SECTIONS_MONTACARGAS = [
+      {
+        titulo: "INSPECCIÓN GENERAL",
+        items: [
+          { key: "Limpieza", label: "Limpieza del equipo", crit: "Estándar" },
+          { key: "Chasis", label: "Chasís", crit: "Estándar" }
+        ]
+      },
+      {
+        titulo: "CABINA",
+        items: [
+          { key: "EstructuraCabina", label: "Estructura de la cabina", crit: "Estándar" },
+          { key: "Asiento", label: "Asiento", crit: "Estándar" },
+          { key: "RespaldarBambu", label: "Respaldar de bambú", crit: "Estándar" },
+          { key: "DisplayPantalla", label: "Display o pantalla digital", crit: "Estándar" },
+          { key: "ChapaLlave", label: "Chapa y llave de contacto", crit: "Estándar" }
+        ]
+      },
+      {
+        titulo: "RUEDAS DE TRACCIÓN",
+        items: [
+          { key: "RuedasDelanteras", label: "Delanteras", crit: "Estándar" },
+          { key: "RuedasTraseras", label: "Traseras", crit: "Estándar" },
+          { key: "HorquillasClamp", label: "Horquillas o Clamp", crit: "CRÍTICO" }
+        ]
+      },
+      {
+        titulo: "BATERÍA",
+        items: [
+          { key: "BateriaInterna", label: "Batería interna", crit: "Estándar" },
+          { key: "Cargador", label: "Cargador", crit: "Estándar" },
+          { key: "AsasBateriaCargador", label: "Asas de la batería y del cargador", crit: "Estándar" }
+        ]
+      },
+      {
+        titulo: "MÁSTIL",
+        items: [
+          { key: "Mangueras", label: "Mangueras", crit: "CRÍTICO" },
+          { key: "Cadenas", label: "Cadenas", crit: "CRÍTICO" },
+          { key: "Parrilla", label: "Parrilla", crit: "Estándar" },
+          { key: "Timon", label: "Timón", crit: "CRÍTICO" }
+        ]
+      },
+      {
+        titulo: "SISTEMAS DE SEGURIDAD",
+        items: [
+          { key: "Extintor", label: "Extintor", crit: "Estándar" },
+          { key: "Espejos", label: "Espejos retrovisores", crit: "CRÍTICO" },
+          { key: "LucesPerimetrales", label: "Luces perimetrales", crit: "Estándar" },
+          { key: "BlueSpot", label: "Luz azul de retroceso (Blue spot)", crit: "Estándar" },
+          { key: "AlarmaRetroceso", label: "Alarma de retroceso", crit: "Estándar" },
+          { key: "Cinturon", label: "Cinturón de seguridad", crit: "CRÍTICO" },
+          { key: "Frenos", label: "Frenos", crit: "CRÍTICO" },
+          { key: "Circulina", label: "Circulina", crit: "Estándar" },
+          { key: "Claxon", label: "Claxon", crit: "CRÍTICO" }
+        ]
+      }
+    ];
+
+    // GLOSARIO EXACTO PARA TRANSPALETAS (15 ÍTEMS)
+    const SECTIONS_TRANSPALETA = [
+      {
+        titulo: "INSPECCIÓN GENERAL",
+        items: [
+          { key: "Limpieza", label: "Limpieza del equipo", crit: "Estándar" },
+          { key: "PlataformaAbatible", label: "Plataforma abatible", crit: "Estándar" },
+          { key: "Manubrio", label: "Manubrio", crit: "CRÍTICO" },
+          { key: "BrazosSoporte", label: "Brazos de soporte", crit: "Estándar" },
+          { key: "HorquillasClamp", label: "Horquillas", crit: "CRÍTICO" },
+          { key: "RuedasInternas", label: "Ruedas internas", crit: "Estándar" },
+          { key: "Parrilla", label: "Parrilla", crit: "Estándar" }
+        ]
+      },
+      {
+        titulo: "SISTEMA ELÉCTRICO Y SEGURIDAD",
+        items: [
+          { key: "BotonFrenoEmergencia", label: "Botón de freno de emergencia", crit: "CRÍTICO" },
+          { key: "DisplayPantalla", label: "Display o pantalla digital", crit: "Estándar" },
+          { key: "BotonElevacionDescenso", label: "Botón de elevación o descenso de horquillas", crit: "CRÍTICO" },
+          { key: "Claxon", label: "Claxon", crit: "CRÍTICO" }
+        ]
+      },
+      {
+        titulo: "BATERÍA Y CABLES",
+        items: [
+          { key: "BateriaInterna", label: "Batería interna", crit: "Estándar" },
+          { key: "Cargador", label: "Cargador", crit: "Estándar" },
+          { key: "AsasBateriaCargador", label: "Asas de cargador o batería", crit: "Estándar" },
+          { key: "CablesEquipo", label: "Cables del equipo", crit: "CRÍTICO" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. ESTADO DE LA APLICACIÓN
+    // =========================================================================
+    let catalog = { ...FALLBACK_CATALOG };
+    let currentOperator = null;
+    let selectedEquipment = null;
+    let activeSections = [];
+    let responses = {};
+    let hasExtraObs = null;
+    let generalPhotoBase64 = "";
+    let lastGeneratedPdfDoc = null;
+    let lastGeneratedPdfFilename = "Checklist_Softys.pdf";
+
+    // =========================================================================
+    // 5. SINCRONIZACIÓN AUTOMÁTICA CON GITHUB GIST (CDN RAW ILIMITADO + API)
+    // =========================================================================
+    function normalizeDni(val) {
+      const digits = String(val ?? "").replace(/\D/g, "");
+      if (!digits) return "";
+      return digits.length < 8 ? digits.padStart(8, "0") : digits;
+    }
+
+    function parseAnyGistCatalog(raw) {
+      if (!raw || typeof raw !== "object") return null;
+
+      let rawOps = raw.operadores || raw.Operadores || raw.OPERADORES || raw.operators || raw.personal || null;
+      let rawEqs = raw.equipos || raw.Equipos || raw.EQUIPOS || raw.equipments || raw.flota || null;
+
+      if (!Array.isArray(rawOps) || !Array.isArray(rawEqs)) {
+        for (const key of Object.keys(raw)) {
+          const val = raw[key];
+          if (Array.isArray(val) && val.length > 0 && typeof val[0] === "object") {
+            const sampleKeys = Object.keys(val[0]).join(" ").toLowerCase();
+            if (!Array.isArray(rawOps) && (sampleKeys.includes("dni") || sampleKeys.includes("nombre") || sampleKeys.includes("operador"))) {
+              rawOps = val;
+            } else if (!Array.isArray(rawEqs) && (sampleKeys.includes("cod") || sampleKeys.includes("equip") || sampleKeys.includes("desc") || sampleKeys.includes("modelo"))) {
+              rawEqs = val;
+            }
+          }
+        }
+      }
+
+      if (!Array.isArray(rawOps) || !Array.isArray(rawEqs)) return null;
+
+      const operadores = rawOps
+        .map((item) => {
+          const dniVal = item.dni ?? item.DNI ?? item.Dni ?? item.Title ?? item.documento ?? "";
+          const nomVal = item.nombre ?? item.Nombre ?? item.NOMBRE ?? item.operador ?? item.Operador ?? "Operador";
+          return { dni: normalizeDni(dniVal), nombre: String(nomVal).trim() };
+        })
+        .filter((op) => op.dni.length === 8);
+
+      const equipos = rawEqs
+        .map((item) => {
+          const codVal = item.codigo ?? item.Codigo ?? item.CODIGO ?? item.Title ?? item.equipo ?? "";
+          const descVal = item.descripcion ?? item.Descripcion ?? item.DESCRIPCION ?? item.modelo ?? codVal;
+          const rawTipo = item.tipo ?? item.Tipo ?? item.TIPO ?? item.TipoEquipo ?? item.tipoEquipo ?? item.Categoria ?? item.categoria ?? "";
+          const tipoStr = (typeof rawTipo === "object" && rawTipo !== null) ? (rawTipo.Value ?? "") : String(rawTipo);
+          const marcaVal = item.marca ?? item.Marca ?? item.MARCA ?? "";
+          return {
+            codigo: String(codVal).trim(),
+            descripcion: String(descVal).trim(),
+            tipo: tipoStr.trim(),
+            marca: String(marcaVal).trim()
+          };
+        })
+        .filter((eq) => eq.codigo.length > 0);
+
+      if (operadores.length === 0 || equipos.length === 0) return null;
+      return { operadores, equipos };
+    }
+
+    async function loadCatalog() {
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+
+      let hasCache = false;
+      try {
+        const cached = localStorage.getItem("softys_catalog_api_v4");
+        if (cached) {
+          const parsed = parseAnyGistCatalog(JSON.parse(cached));
+          if (parsed) {
+            catalog = parsed;
+            hasCache = true;
+            statusDot.classList.remove("syncing", "error");
+            statusText.textContent = `Catálogo al día (${catalog.operadores.length} op. / ${catalog.equipos.length} eq.)`;
+            populateEquipmentSelect();
+          }
+        }
+      } catch (_) {}
+
+      const rawCandidates = [
+        `${GITHUB_GIST_RAW_BASE}/catalogo_softys.json?t=${Date.now()}`,
+        `${GITHUB_GIST_RAW_BASE}/catalog.json?t=${Date.now()}`,
+        `${GITHUB_GIST_RAW_BASE}?t=${Date.now()}`
+      ];
+
+      for (const rawUrl of rawCandidates) {
+        try {
+          const res = await fetch(rawUrl, { cache: "no-store" });
+          if (res.ok) {
+            const rawJson = await res.json();
+            const normalized = parseAnyGistCatalog(rawJson);
+            if (normalized) {
+              catalog = normalized;
+              localStorage.setItem("softys_catalog_api_v4", JSON.stringify(normalized));
+              statusDot.classList.remove("syncing", "error");
+              statusText.textContent = `Catálogo al día (${catalog.operadores.length} op. / ${catalog.equipos.length} eq.)`;
+              populateEquipmentSelect();
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+
+      try {
+        const res = await fetch(`${GITHUB_GIST_API_URL}?t=${Date.now()}`, {
+          headers: { "Accept": "application/vnd.github.v3+json" },
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`API Gist HTTP ${res.status}`);
+        const gistData = await res.json();
+
+        const fileKeys = Object.keys(gistData.files || {});
+        const jsonFileKey = fileKeys.find((k) => k.toLowerCase().endsWith(".json")) || fileKeys[0];
+        const fileObj = gistData.files?.[jsonFileKey];
+        if (!fileObj || !fileObj.content) throw new Error("JSON vacío");
+
+        const normalized = parseAnyGistCatalog(JSON.parse(fileObj.content));
+        if (!normalized) throw new Error("Formato no reconocido");
+
+        catalog = normalized;
+        localStorage.setItem("softys_catalog_api_v4", JSON.stringify(normalized));
+        statusDot.classList.remove("syncing", "error");
+        statusText.textContent = `Catálogo al día (${catalog.operadores.length} op. / ${catalog.equipos.length} eq.)`;
+        populateEquipmentSelect();
+      } catch (err) {
+        statusDot.classList.remove("syncing");
+        if (hasCache) {
+          statusText.textContent = `Catálogo guardado (${catalog.operadores.length} op. / ${catalog.equipos.length} eq.)`;
+        } else {
+          statusDot.classList.add("error");
+          statusText.textContent = `Error Gist: ${err.message}`;
+        }
+        populateEquipmentSelect();
+      }
+    }
+
+    // =========================================================================
+    // 6. EQUIPOS E IMÁGENES
+    // =========================================================================
+    function resolveEquipmentMeta(eq) {
+      const tipoClean = String(eq.tipo || "").toUpperCase();
+      const fullText = `${eq.codigo || ""} ${eq.descripcion || ""} ${eq.marca || ""} ${tipoClean}`.toUpperCase();
+
+      let isTranspaleta = false;
+      if (tipoClean.includes("TRANSP")) {
+        isTranspaleta = true;
+      } else if (tipoClean.includes("MONTACARGA") || tipoClean.includes("MTC")) {
+        isTranspaleta = false;
+      } else {
+        isTranspaleta = fullText.includes("TRANSP") || String(eq.codigo || "").toUpperCase().startsWith("TY-") || String(eq.codigo || "").toUpperCase().startsWith("TYT-");
+      }
+
+      const isToyota = fullText.includes("TOYOTA") || String(eq.codigo || "").toUpperCase().startsWith("EXE-") || String(eq.codigo || "").toUpperCase().startsWith("TYT-");
+
+      let imageFile = "01_montacargas_yale_lateral.png";
+      if (isToyota && isTranspaleta) {
+        imageFile = "04_transpaleta_toyota_lateral.png";
+      } else if (isToyota && !isTranspaleta) {
+        imageFile = "03_montacargas_toyota_pinza_lateral.png";
+      } else if (!isToyota && isTranspaleta) {
+        imageFile = "02_transpaleta_yale_lateral.png";
+      }
+
+      return {
+        imageFile,
+        isTranspaleta,
+        tipoLabel: isTranspaleta ? "Transpaleta" : "Montacargas"
+      };
+    }
+
+    function getShortOperatorName(fullName) {
+      const parts = String(fullName || "").trim().split(/\s+/);
+      if (parts.length >= 3) {
+        const nombre = parts[2].charAt(0).toUpperCase() + parts[2].slice(1).toLowerCase();
+        const apellido = parts[0].charAt(0).toUpperCase() + parts[0].slice(1).toLowerCase();
+        return `${nombre} ${apellido}`;
+      }
+      return fullName || "Operador";
+    }
+
+    function populateEquipmentSelect() {
+      const select = document.getElementById("equipmentSelect");
+      if (!select) return;
+      const currentVal = select.value;
+      select.innerHTML = "";
+      catalog.equipos.forEach((eq, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = eq.descripcion && eq.descripcion !== eq.codigo
+          ? `${eq.codigo} — ${eq.descripcion}`
+          : eq.codigo;
+        select.appendChild(opt);
+      });
+      if (currentVal && Number(currentVal) < catalog.equipos.length) {
+        select.value = currentVal;
+      }
+      updateEquipmentPreview();
+    }
+
+    function updateEquipmentPreview() {
+      const select = document.getElementById("equipmentSelect");
+      const idx = parseInt(select.value, 10) || 0;
+      const eq = catalog.equipos[idx] || catalog.equipos[0];
+      selectedEquipment = eq;
+
+      const meta = resolveEquipmentMeta(eq);
+      document.getElementById("equipPreviewImg").src = meta.imageFile;
+      document.getElementById("equipPreviewTitle").textContent = `${eq.codigo} (${meta.tipoLabel})`;
+      document.getElementById("equipPreviewSub").textContent = eq.descripcion;
+    }
+
+    // =========================================================================
+    // 7. NAVEGACIÓN Y CHECKLIST DINÁMICO
+    // =========================================================================
+    function showStep(stepNumber) {
+      ["step1View", "step2View", "step3View", "step4View"].forEach((id, idx) => {
+        document.getElementById(id).classList.toggle("hidden", idx + 1 !== stepNumber);
+      });
+
+      const headerTitleGroup = document.getElementById("headerTitleGroup");
+      const userPill = document.getElementById("userPill");
+      const headerProgress = document.getElementById("headerProgress");
+      const stickyFooter = document.getElementById("stickyFooter");
+      const mainContainer = document.getElementById("mainContainer");
+
+      if (stepNumber === 1) {
+        headerTitleGroup.classList.add("centered");
+        userPill.classList.add("hidden");
+        headerProgress.classList.add("hidden");
+        stickyFooter.classList.add("hidden");
+        mainContainer.classList.remove("with-sticky-footer");
+        document.body.classList.remove("has-footer");
+      } else {
+        headerTitleGroup.classList.remove("centered");
+        userPill.classList.remove("hidden");
+        headerProgress.classList.toggle("hidden", stepNumber !== 3);
+        stickyFooter.classList.toggle("hidden", stepNumber !== 3);
+        mainContainer.classList.toggle("with-sticky-footer", stepNumber === 3);
+        document.body.classList.toggle("has-footer", stepNumber === 3);
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function validateDni() {
+      const inputEl = document.getElementById("dniInput");
+      const errorBox = document.getElementById("dniErrorBox");
+      const rawDni = inputEl.value.trim();
+      const cleanDni = normalizeDni(rawDni);
+
+      if (!rawDni || cleanDni.length !== 8) {
+        errorBox.textContent = "Ingresa un número de DNI válido de 8 dígitos.";
+        errorBox.classList.remove("hidden");
+        inputEl.focus();
+        return;
+      }
+
+      const found = catalog.operadores.find((op) => normalizeDni(op.dni) === cleanDni);
+      if (!found) {
+        errorBox.textContent = `DNI ${cleanDni} no autorizado. Comunícate con el supervisor de turno.`;
+        errorBox.classList.remove("hidden");
+        inputEl.focus();
+        return;
+      }
+
+      errorBox.classList.add("hidden");
+      currentOperator = found;
+      document.getElementById("userPillName").textContent = getShortOperatorName(found.nombre);
+      showStep(2);
+    }
+
+    function resetExtraObsUI() {
+      hasExtraObs = null;
+      generalPhotoBase64 = "";
+      document.getElementById("btnObsSi").classList.remove("active-nok");
+      document.getElementById("btnObsNo").classList.remove("active-ok");
+      document.getElementById("extraObsPanel").classList.add("hidden");
+      document.getElementById("generalObsInput").value = "";
+      document.getElementById("generalPhotoInput").value = "";
+      document.getElementById("generalPhotoPreviewWrap").classList.add("hidden");
+    }
+
+    function buildChecklistUI() {
+      const container = document.getElementById("checklistItemsContainer");
+      container.innerHTML = "";
+      responses = {};
+      resetExtraObsUI();
+
+      const meta = resolveEquipmentMeta(selectedEquipment);
+      activeSections = meta.isTranspaleta ? SECTIONS_TRANSPALETA : SECTIONS_MONTACARGAS;
+
+      let itemCounter = 0;
+      activeSections.forEach((sec) => {
+        const secEl = document.createElement("div");
+        secEl.className = "section-header";
+        secEl.textContent = sec.titulo;
+        container.appendChild(secEl);
+
+        sec.items.forEach((itemObj) => {
+          itemCounter++;
+          const num = itemCounter;
+          responses[num] = {
+            categoria: sec.titulo,
+            key: itemObj.key,
+            label: itemObj.label,
+            crit: itemObj.crit || "Estándar",
+            status: null,
+            note: "",
+            photoBase64: ""
+          };
+
+          const card = document.createElement("div");
+          card.className = "check-item-card";
+          card.id = `itemCard_${num}`;
+
+          card.innerHTML = `
+            <div class="check-item-row">
+              <div class="check-item-text">
+                <span class="check-item-num">${num}.</span> ${itemObj.label}
+              </div>
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn" id="btnOk_${num}" data-num="${num}" data-status="OK">OK</button>
+                <button type="button" class="toggle-btn" id="btnNok_${num}" data-num="${num}" data-status="NO OK">NO OK</button>
+              </div>
+            </div>
+            <div id="nokPanel_${num}" class="nok-panel hidden">
+              <div class="nok-hint">Describe la falla detectada (obligatorio):</div>
+              <input
+                type="text"
+                class="input-control nok-input"
+                data-num="${num}"
+                style="padding: 10px 12px; font-size: 0.88rem;"
+                placeholder="Ej. Fuga leve en manguera izquierda..."
+              />
+              <input type="file" id="itemPhotoInput_${num}" accept="image/*" capture="environment" class="hidden" data-num="${num}" />
+              <button type="button" class="photo-btn danger-photo btn-item-photo" data-num="${num}">
+                <span>📷</span> Foto de evidencia (Opcional)
+              </button>
+              <div id="itemPhotoWrap_${num}" class="photo-preview-wrap hidden">
+                <img id="itemPhotoImg_${num}" class="photo-preview-img" src="" alt="Evidencia" />
+                <button type="button" class="photo-remove-btn btn-remove-item-photo" data-num="${num}">Quitar foto</button>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      });
+
+      container.querySelectorAll(".toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const num = Number(btn.dataset.num);
+          const status = btn.dataset.status;
+          responses[num].status = status;
+          document.getElementById(`btnOk_${num}`).classList.toggle("active-ok", status === "OK");
+          document.getElementById(`btnNok_${num}`).classList.toggle("active-nok", status === "NO OK");
+          document.getElementById(`itemCard_${num}`).classList.toggle("has-nok", status === "NO OK");
+          document.getElementById(`nokPanel_${num}`).classList.toggle("hidden", status !== "NO OK");
+          updateProgress();
+        });
+      });
+
+      container.querySelectorAll(".nok-input").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const num = Number(inp.dataset.num);
+          responses[num].note = inp.value.trim();
+        });
+      });
+
+      container.querySelectorAll(".btn-item-photo").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById(`itemPhotoInput_${btn.dataset.num}`).click();
+        });
+      });
+
+      container.querySelectorAll("input[type='file']").forEach((fileInp) => {
+        fileInp.addEventListener("change", async (e) => {
+          const num = Number(fileInp.dataset.num);
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const b64 = await compressImage(file, 640, 0.55);
+          responses[num].photoBase64 = b64;
+          document.getElementById(`itemPhotoImg_${num}`).src = b64;
+          document.getElementById(`itemPhotoWrap_${num}`).classList.remove("hidden");
+        });
+      });
+
+      container.querySelectorAll(".btn-remove-item-photo").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const num = Number(btn.dataset.num);
+          responses[num].photoBase64 = "";
+          document.getElementById(`itemPhotoInput_${num}`).value = "";
+          document.getElementById(`itemPhotoWrap_${num}`).classList.add("hidden");
+        });
+      });
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const totalItems = Object.keys(responses).length + 1;
+      const completedItems = Object.values(responses).filter((r) => r.status !== null).length + (hasExtraObs !== null ? 1 : 0);
+      const pct = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+
+      document.getElementById("progressCountText").textContent = `${completedItems} de ${totalItems} preguntas completadas`;
+      document.getElementById("progressPercentText").textContent = `${pct}%`;
+      document.getElementById("progressBarFill").style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 8. GENERADOR DE PDF CORPORATIVO SOFTYS (COMPRIMIDO Y LIGERO)
+    // =========================================================================
+    function getLogoDataUrl() {
+      try {
+        const img = document.getElementById("softysLogoImg");
+        if (!img || !img.complete || img.naturalWidth === 0) return null;
+        const maxW = 240;
+        const scale = Math.min(1, maxW / img.naturalWidth);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/jpeg", 0.82);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function buildChecklistPdf(params) {
+      const {
+        folio,
+        fechaDisplay,
+        meta,
+        equipment,
+        operator,
+        horometro,
+        bateria,
+        itemsList,
+        noks,
+        hasExtraObs,
+        generalObs
+      } = params;
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 12;
+
+      const totalPuntos = itemsList.length;
+      const okCount = totalPuntos - noks.length;
+      const critNokCount = noks.filter(([_, r]) => r.crit === "CRÍTICO").length;
+      const stdNokCount = noks.length - critNokCount;
+
+      const isObservado = critNokCount > 0;
+      const dictamenText = critNokCount > 0
+        ? "NO APTO - RESTRINGIDO (FALLA CRÍTICA)"
+        : (noks.length > 0 ? "APROBADO CON OBSERVACIONES" : "APROBADO - PUEDE OPERAR");
+
+      const tituloDoc = meta.isTranspaleta ? "CHECK LIST TRP - SOFTYS" : "CHECK LIST MTC - SOFTYS";
+      const subtituloDoc = meta.isTranspaleta
+        ? "REGISTRO DE INSPECCIÓN PRE-USO DE TRANSPALETA | OPERACIONES SOFTYS"
+        : "REGISTRO DE INSPECCIÓN PRE-USO DE MONTACARGAS | OPERACIONES SOFTYS";
+
+      // 1. FRANJA SUPERIOR AZUL MARINO + LOGO SOFTYS
+      doc.setFillColor(0, 47, 101);
+      doc.rect(0, 0, pageWidth, 26, "F");
+      doc.setFillColor(0, 181, 204);
+      doc.rect(0, 26, pageWidth, 1.5, "F");
+
+      const logoData = getLogoDataUrl();
+      if (logoData) {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(margin, 4.5, 34, 17, 2.5, 2.5, "F");
+        doc.addImage(logoData, "JPEG", margin + 2, 6, 30, 14);
+      } else {
+        doc.setTextColor(255, 255, 255);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(15);
+        doc.text("Softys", margin, 13);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7.5);
+        doc.setTextColor(188, 230, 236);
+        doc.text("Innovando para tu cuidado", margin, 18.5);
+      }
+
+      const textStartX = logoData ? margin + 39 : margin;
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13);
+      doc.text(tituloDoc, textStartX, 11.5);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.2);
+      doc.setTextColor(216, 236, 248);
+      doc.text(subtituloDoc, textStartX, 16.5);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      doc.setTextColor(0, 213, 232);
+      doc.text(`FOLIO: ${folio}   |   Fecha: ${fechaDisplay}`, textStartX, 22);
+
+      // 2. CAJA DE DICTAMEN
+      const dictamenBg = isObservado ? [253, 236, 234] : (noks.length > 0 ? [255, 248, 225] : [229, 246, 248]);
+      const dictamenBorder = isObservado ? [198, 40, 40] : (noks.length > 0 ? [230, 161, 0] : [0, 159, 180]);
+      const dictamenColor = isObservado ? [198, 40, 40] : (noks.length > 0 ? [180, 110, 0] : [0, 115, 130]);
+
+      doc.setFillColor(...dictamenBg);
+      doc.setDrawColor(...dictamenBorder);
+      doc.setLineWidth(0.4);
+      doc.roundedRect(margin, 31, pageWidth - margin * 2, 9, 2, 2, "FD");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9.5);
+      doc.setTextColor(...dictamenColor);
+      doc.text(`DICTAMEN: ${dictamenText}`, pageWidth / 2, 36.8, { align: "center" });
+
+      // 3. TABLA DE DATOS DEL OPERADOR (CON NOMBRE SEGÚN DNI), EQUIPO Y RESUMEN
+      const operadorNombreUpper = String(operator.nombre || "Operador").toUpperCase();
+      const equipoDescFull = equipment.descripcion && equipment.descripcion !== equipment.codigo
+        ? `${equipment.codigo} (${equipment.descripcion})`
+        : equipment.codigo;
+
+      doc.autoTable({
+        startY: 43,
+        margin: { left: margin, right: margin },
+        theme: "grid",
+        styles: {
+          font: "helvetica",
+          fontSize: 8,
+          cellPadding: 2.3,
+          lineColor: [213, 227, 238],
+          lineWidth: 0.25,
+          textColor: [16, 37, 66]
+        },
+        columnStyles: {
+          0: { fontStyle: "bold", fillColor: [242, 247, 252], cellWidth: 28 },
+          1: { cellWidth: 65 },
+          2: { fontStyle: "bold", fillColor: [242, 247, 252], cellWidth: 34 },
+          3: { cellWidth: "auto" }
+        },
+        body: [
+          [
+            "Operador:",
+            { content: operadorNombreUpper, styles: { fontStyle: "bold" } },
+            "DNI:",
+            operator.dni
+          ],
+          [
+            `${meta.tipoLabel}:`,
+            equipoDescFull,
+            "Horómetro / Batería:",
+            `${horometro} h  |  ${bateria}%`
+          ],
+          [
+            "Resumen Puntos:",
+            `OK: ${okCount}/${totalPuntos} | NO OK No Críticos: ${stdNokCount} | Críticos: ${critNokCount}`,
+            "Declaración:",
+            "Validada digitalmente"
+          ]
+        ]
+      });
+
+      // 4. SECCIÓN: HALLAZGOS REPORTADOS Y OBSERVACIONES
+      let nextY = doc.lastAutoTable.finalY + 5;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(0, 47, 101);
+      doc.text("HALLAZGOS REPORTADOS Y OBSERVACIONES", margin, nextY);
+
+      const hallazgosRows = [];
+      if (noks.length === 0) {
+        hallazgosRows.push([
+          "-",
+          "GENERAL",
+          "OK",
+          `Sin fallas reportadas. Todos los ${totalPuntos} ítems se encuentran operativos.`
+        ]);
+      } else {
+        noks.forEach(([num, r]) => {
+          hallazgosRows.push([
+            `#${num}`,
+            r.categoria,
+            r.crit,
+            `${r.label}: ${r.note}`
+          ]);
+        });
+      }
+
+      hallazgosRows.push([
+        "OBS",
+        "GENERAL",
+        "NOTA",
+        hasExtraObs === "SI" ? generalObs : "Sin observaciones adicionales."
+      ]);
+
+      doc.autoTable({
+        startY: nextY + 2,
+        margin: { left: margin, right: margin },
+        theme: "grid",
+        headStyles: {
+          fillColor: [0, 70, 145],
+          textColor: [255, 255, 255],
+          fontStyle: "bold",
+          fontSize: 7.8
+        },
+        styles: {
+          font: "helvetica",
+          fontSize: 7.8,
+          cellPadding: 2.2,
+          lineColor: [213, 227, 238],
+          lineWidth: 0.25,
+          textColor: [16, 37, 66]
+        },
+        columnStyles: {
+          0: { cellWidth: 14, halign: "center", fontStyle: "bold" },
+          1: { cellWidth: 38, fontStyle: "bold" },
+          2: { cellWidth: 22, halign: "center", fontStyle: "bold" },
+          3: { cellWidth: "auto" }
+        },
+        head: [["Ítem", "Categoría", "Tipo", "Detalle de Condición Encontrada"]],
+        body: hallazgosRows,
+        didParseCell: function (data) {
+          if (data.section === "body" && data.column.index === 2) {
+            const val = String(data.cell.raw || "");
+            if (val === "OK") data.cell.styles.textColor = [0, 140, 158];
+            if (val === "CRÍTICO") data.cell.styles.textColor = [198, 40, 40];
+          }
+        }
+      });
+
+      // 5. SECCIÓN: LISTADO COMPLETO DE VERIFICACIÓN (26 o 15 PUNTOS)
+      nextY = doc.lastAutoTable.finalY + 6;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(0, 47, 101);
+      doc.text(`LISTADO COMPLETO DE VERIFICACIÓN (${totalPuntos} PUNTOS)`, margin, nextY);
+
+      const checklistRows = itemsList.map(([num, r]) => [
+        num,
+        r.categoria,
+        r.label,
+        r.crit,
+        r.status
+      ]);
+
+      doc.autoTable({
+        startY: nextY + 2,
+        margin: { left: margin, right: margin, bottom: 24 },
+        theme: "grid",
+        headStyles: {
+          fillColor: [0, 47, 101],
+          textColor: [255, 255, 255],
+          fontStyle: "bold",
+          fontSize: 7.8
+        },
+        styles: {
+          font: "helvetica",
+          fontSize: 7.6,
+          cellPadding: 2,
+          lineColor: [213, 227, 238],
+          lineWidth: 0.22,
+          textColor: [16, 37, 66]
+        },
+        alternateRowStyles: {
+          fillColor: [248, 251, 254]
+        },
+        columnStyles: {
+          0: { cellWidth: 10, halign: "center", fontStyle: "bold" },
+          1: { cellWidth: 42, fontStyle: "bold", fontSize: 7 },
+          2: { cellWidth: "auto" },
+          3: { cellWidth: 22, halign: "center" },
+          4: { cellWidth: 18, halign: "center", fontStyle: "bold" }
+        },
+        head: [["#", "Categoría", "Punto de Inspección", "Criticidad", "Estado"]],
+        body: checklistRows,
+        didParseCell: function (data) {
+          if (data.section === "body") {
+            if (data.column.index === 3 && data.cell.raw === "CRÍTICO") {
+              data.cell.styles.textColor = [198, 40, 40];
+              data.cell.styles.fontStyle = "bold";
+            }
+            if (data.column.index === 4) {
+              if (data.cell.raw === "OK") {
+                data.cell.styles.textColor = [0, 140, 158];
+              } else {
+                data.cell.styles.textColor = [198, 40, 40];
+                data.cell.styles.fillColor = [253, 236, 234];
+              }
+            }
+          }
+        }
+      });
+
+      // 6. BLOQUE FINAL DE DECLARACIÓN JURADA
+      let cursorY = doc.lastAutoTable.finalY + 5;
+      if (cursorY + 18 > pageHeight - 14) {
+        doc.addPage();
+        cursorY = 14;
+      }
+
+      doc.setFillColor(242, 247, 252);
+      doc.setDrawColor(188, 230, 236);
+      doc.roundedRect(margin, cursorY, pageWidth - margin * 2, 14, 2, 2, "FD");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(0, 47, 101);
+      doc.text(`${tituloDoc} | ${folio}`, margin + 3, cursorY + 5);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.5);
+      doc.setTextColor(16, 37, 66);
+      doc.text(`${operadorNombreUpper}  —  DNI: ${operator.dni} - Operador Responsable`, margin + 3, cursorY + 9.2);
+      doc.setFont("helvetica", "italic");
+      doc.setTextColor(92, 111, 132);
+      doc.text(`Declaración jurada: "Doy fe de que los datos ingresados son correctos."`, margin + 3, cursorY + 12.8);
+
+      cursorY += 19;
+
+      // 7. EVIDENCIA FOTOGRÁFICA INCRUSTADA EN EL PDF (26 ÍTEMS MTC / 15 ÍTEMS TRP + OBS ADICIONAL)
+      const pdfPhotos = [];
+      itemsList.forEach(([num, r]) => {
+        if (r.photoBase64) {
+          pdfPhotos.push({
+            caption: `Ítem #${num} (${r.label}): ${r.note || "Hallazgo reportado"}`,
+            base64: r.photoBase64
+          });
+        }
+      });
+      if (hasExtraObs === "SI" && generalPhotoBase64) {
+        pdfPhotos.push({
+          caption: `Observación Adicional: ${generalObs || "Evidencia general"}`,
+          base64: generalPhotoBase64
+        });
+      }
+
+      if (pdfPhotos.length > 0) {
+        if (cursorY + 66 > pageHeight - 14) {
+          doc.addPage();
+          cursorY = 14;
+        }
+
+        doc.setFillColor(0, 47, 101);
+        doc.rect(margin, cursorY, pageWidth - margin * 2, 7.5, "F");
+        doc.setTextColor(255, 255, 255);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.2);
+        doc.text(
+          `EVIDENCIA FOTOGRÁFICA ADJUNTA (${pdfPhotos.length} ${pdfPhotos.length === 1 ? "FOTOGRAFÍA" : "FOTOGRAFÍAS"})`,
+          margin + 3,
+          cursorY + 5
+        );
+
+        cursorY += 10;
+        const cardW = (pageWidth - margin * 2 - 6) / 2;
+        const cardH = 62;
+
+        pdfPhotos.forEach((photo, idx) => {
+          const col = idx % 2;
+          if (col === 0 && idx > 0) {
+            cursorY += cardH + 5;
+          }
+          if (cursorY + cardH > pageHeight - 14) {
+            doc.addPage();
+            cursorY = 14;
+          }
+
+          const cardX = margin + col * (cardW + 6);
+          doc.setFillColor(248, 251, 254);
+          doc.setDrawColor(213, 227, 238);
+          doc.roundedRect(cardX, cursorY, cardW, cardH, 2, 2, "FD");
+
+          try {
+            doc.addImage(photo.base64, "JPEG", cardX + 4, cursorY + 3, cardW - 8, 46, undefined, "FAST");
+          } catch (_) {}
+
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(7);
+          doc.setTextColor(0, 47, 101);
+          const lines = doc.splitTextToSize(photo.caption, cardW - 6);
+          doc.text(lines.slice(0, 2), cardX + 3, cursorY + 53);
+        });
+      }
+
+      const totalPages = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setDrawColor(213, 227, 238);
+        doc.line(margin, pageHeight - 12, pageWidth - margin, pageHeight - 12);
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.2);
+        doc.setTextColor(0, 159, 180);
+        doc.text("Cuidamos lo que queremos. Haciendo lo que nos cuida.", margin, pageHeight - 8);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7);
+        doc.setTextColor(92, 111, 132);
+        doc.text(`© ${new Date().getFullYear()} Softys Perú - Sistema Check List Pre-Operacional`, margin, pageHeight - 4.5);
+        doc.text(`Página ${i} de ${totalPages}`, pageWidth - margin, pageHeight - 6, { align: "right" });
+      }
+
+      return doc;
+    }
+
+    // =========================================================================
+    // 9. ENVÍO CON GENERACIÓN DE PDF Y HORA OFICIAL AMERICA/LIMA (-05:00)
+    // =========================================================================
+    async function submitChecklist() {
+      const itemsList = Object.entries(responses);
+      const pending = itemsList.find(([_, r]) => r.status === null);
+      if (pending) {
+        alert(`Falta evaluar el ítem ${pending[0]}: "${pending[1].label}".`);
+        document.getElementById(`itemCard_${pending[0]}`).scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      const nokWithoutNote = itemsList.find(([_, r]) => r.status === "NO OK" && !r.note);
+      if (nokWithoutNote) {
+        alert(`Por favor describe la observación en el ítem ${nokWithoutNote[0]} marcado como NO OK.`);
+        document.getElementById(`itemCard_${nokWithoutNote[0]}`).scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      if (hasExtraObs === null) {
+        alert("Responde si se encontró alguna observación adicional (SÍ o NO).");
+        document.getElementById("extraObsCard").scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      const generalObs = document.getElementById("generalObsInput").value.trim();
+      if (hasExtraObs === "SI" && !generalObs) {
+        alert("Por favor escribe la observación adicional encontrada.");
+        document.getElementById("generalObsInput").focus();
+        return;
+      }
+
+      const btnSubmit = document.getElementById("btnSubmitChecklist");
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = "Generando PDF y enviando...";
+
+      const now = new Date();
+      const limaParts = Object.fromEntries(
+        new Intl.DateTimeFormat("en-CA", {
+          timeZone: "America/Lima",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).formatToParts(now).map((p) => [p.type, p.value])
+      );
+
+      const yyyy = limaParts.year;
+      const mm = limaParts.month;
+      const dd = limaParts.day;
+      const hh = limaParts.hour === "24" ? "00" : limaParts.hour;
+      const min = limaParts.minute;
+      const ss = limaParts.second;
+
+      const fechaStr = `${yyyy}-${mm}-${dd}T${hh}:${min}:${ss}-05:00`;
+      const fechaDisplay = `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+      const fechaFile = `${yyyy}${mm}${dd}_${hh}${min}${ss}`;
+
+      const meta = resolveEquipmentMeta(selectedEquipment);
+      const prefixFolio = meta.isTranspaleta ? "TRP" : "MTC";
+      const folio = `${prefixFolio}-${yyyy}-${mm}${dd}-${hh}${min}`;
+      const pdfFileName = `${folio}_${selectedEquipment.codigo}_Softys.pdf`;
+
+      const noks = itemsList.filter(([_, r]) => r.status === "NO OK");
+      const horometroNum = parseFloat(document.getElementById("horometroInput").value.trim()) || 0;
+      const bateriaInt = parseInt(document.getElementById("nivelInput").value.trim(), 10) || 0;
+
+      // Generar documento PDF en memoria
+      const pdfDoc = buildChecklistPdf({
+        folio,
+        fechaDisplay,
+        meta,
+        equipment: selectedEquipment,
+        operator: currentOperator,
+        horometro: horometroNum,
+        bateria: bateriaInt,
+        itemsList,
+        noks,
+        hasExtraObs,
+        generalObs
+      });
+
+      lastGeneratedPdfDoc = pdfDoc;
+      lastGeneratedPdfFilename = pdfFileName;
+
+      // Extraer Base64 limpio del PDF para enviarlo como adjunto en Apps Script
+      const pdfDataUri = pdfDoc.output("datauristring");
+      const pdfCleanBase64 = pdfDataUri.includes(",") ? pdfDataUri.split(",")[1] : pdfDataUri;
+
+      const detalleNoOkStr = noks.length > 0
+        ? noks.map(([num, r]) => `${r.label}: ${r.note}`).join(" | ")
+        : "Sin observaciones";
+
+      const jsonDatosObj = {
+        Folio: folio,
+        FechaHora: fechaStr,
+        CodigoEquipo: selectedEquipment.codigo,
+        TipoEquipo: meta.tipoLabel,
+        DNI: currentOperator.dni,
+        Operador: currentOperator.nombre,
+        Horometro: horometroNum,
+        BateriaPct: bateriaInt,
+        CantidadNoOK: noks.length,
+        EstadoGeneral: noks.length === 0 ? "Operativo" : "Con Observaciones",
+        DetalleNoOK: detalleNoOkStr,
+        HayObsAdicional: hasExtraObs === "SI" ? "Sí" : "No",
+        ObsAdicional: hasExtraObs === "SI" ? generalObs : "Ninguna",
+        NombrePDF: pdfFileName
+      };
+
+      const jsonItemsObj = {};
+      ALL_ITEM_KEYS.forEach((key) => {
+        jsonItemsObj[key] = "N/A";
+      });
+      itemsList.forEach(([_, r]) => {
+        jsonItemsObj[r.key] = r.status;
+      });
+
+      const jsonFotosArr = [];
+      itemsList.forEach(([_, r]) => {
+        if (r.photoBase64) {
+          const cleanB64 = r.photoBase64.includes(",") ? r.photoBase64.split(",")[1] : r.photoBase64;
+          jsonFotosArr.push({
+            tipo: `Hallazgo_${r.key}`,
+            nombreArchivo: `${selectedEquipment.codigo}_${r.key}_${fechaFile}.jpg`,
+            base64: cleanB64
+          });
+        }
+      });
+
+      if (hasExtraObs === "SI" && generalPhotoBase64) {
+        const cleanGeneralB64 = generalPhotoBase64.includes(",") ? generalPhotoBase64.split(",")[1] : generalPhotoBase64;
+        jsonFotosArr.push({
+          tipo: "ObservacionAdicional",
+          nombreArchivo: `${selectedEquipment.codigo}_Adicional_${fechaFile}.jpg`,
+          base64: cleanGeneralB64
+        });
+      }
+
+      const answersPayload = [
+        { questionId: QID_JSON_DATOS, answer1: JSON.stringify(jsonDatosObj) },
+        { questionId: QID_JSON_ITEMS, answer1: JSON.stringify(jsonItemsObj) },
+        { questionId: QID_JSON_FOTOS, answer1: JSON.stringify(jsonFotosArr) }
+      ];
+
+      try {
+        const res = await fetch(APPS_SCRIPT_BRIDGE_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=UTF-8"
+          },
+          body: JSON.stringify({
+            startDate: now.toISOString(),
+            submitDate: new Date().toISOString(),
+            answers: JSON.stringify(answersPayload),
+            pdfReporte: {
+              nombreArchivo: pdfFileName,
+              base64: pdfCleanBase64
+            }
+          })
+        });
+
+        const result = await res.json();
+        if (!result.ok) {
+          alert(`Error en el puente de envío (HTTP ${result.status || "Error"}): ${result.error || result.body || "Sin detalle"}`);
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Enviar Checklist";
+          return;
+        }
+      } catch (err) {
+        alert(`No se pudo conectar con el puente de Google Apps Script: ${err.message}`);
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = "Enviar Checklist";
+        return;
+      }
+
+      document.getElementById("sumFolio").textContent = folio;
+      document.getElementById("sumEquipo").textContent = `${selectedEquipment.codigo} (${meta.tipoLabel})`;
+      document.getElementById("sumOperador").textContent = currentOperator.nombre;
+      document.getElementById("sumEstado").textContent = noks.length === 0
+        ? "Operativo (0 observaciones)"
+        : `Con observaciones (${noks.length} hallazgos)`;
+      document.getElementById("sumFecha").textContent = fechaDisplay;
+
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = "Enviar Checklist";
+      showStep(4);
+    }
+
+    function compressImage(file, maxWidth = 640, quality = 0.55) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("btnValidateDni").addEventListener("click", validateDni);
+      document.getElementById("dniInput").addEventListener("input", () => {
+        document.getElementById("dniErrorBox").classList.add("hidden");
+      });
+      document.getElementById("dniInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") validateDni();
+      });
+
+      document.getElementById("equipmentSelect").addEventListener("change", updateEquipmentPreview);
+
+      document.getElementById("btnChangeDni").addEventListener("click", () => {
+        currentOperator = null;
+        document.getElementById("dniInput").value = "";
+        document.getElementById("dniErrorBox").classList.add("hidden");
+        showStep(1);
+      });
+
+      document.getElementById("btnStartChecklist").addEventListener("click", () => {
+        const horometro = document.getElementById("horometroInput").value.trim();
+        const nivel = document.getElementById("nivelInput").value.trim();
+
+        if (!horometro) {
+          alert("Indique el horómetro actual en horas.");
+          document.getElementById("horometroInput").focus();
+          return;
+        }
+        if (!nivel || Number(nivel) < 1 || Number(nivel) > 100) {
+          alert("Ingresa un porcentaje de batería válido entre 1 y 100%.");
+          document.getElementById("nivelInput").focus();
+          return;
+        }
+
+        buildChecklistUI();
+        showStep(3);
+      });
+
+      document.getElementById("btnObsSi").addEventListener("click", () => {
+        hasExtraObs = "SI";
+        document.getElementById("btnObsSi").classList.add("active-nok");
+        document.getElementById("btnObsNo").classList.remove("active-ok");
+        document.getElementById("extraObsPanel").classList.remove("hidden");
+        updateProgress();
+      });
+
+      document.getElementById("btnObsNo").addEventListener("click", () => {
+        hasExtraObs = "NO";
+        document.getElementById("btnObsNo").classList.add("active-ok");
+        document.getElementById("btnObsSi").classList.remove("active-nok");
+        document.getElementById("extraObsPanel").classList.add("hidden");
+        updateProgress();
+      });
+
+      document.getElementById("btnTriggerGeneralPhoto").addEventListener("click", () => {
+        document.getElementById("generalPhotoInput").click();
+      });
+
+      document.getElementById("generalPhotoInput").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        generalPhotoBase64 = await compressImage(file, 640, 0.55);
+        document.getElementById("generalPhotoPreviewImg").src = generalPhotoBase64;
+        document.getElementById("generalPhotoPreviewWrap").classList.remove("hidden");
+      });
+
+      document.getElementById("btnRemoveGeneralPhoto").addEventListener("click", () => {
+        generalPhotoBase64 = "";
+        document.getElementById("generalPhotoInput").value = "";
+        document.getElementById("generalPhotoPreviewWrap").classList.add("hidden");
+      });
+
+      document.getElementById("btnSubmitChecklist").addEventListener("click", submitChecklist);
+
+      document.getElementById("btnDownloadPdf").addEventListener("click", () => {
+        if (lastGeneratedPdfDoc) {
+          lastGeneratedPdfDoc.save(lastGeneratedPdfFilename);
+        }
+      });
+
+      document.getElementById("btnNewChecklist").addEventListener("click", () => {
+        document.getElementById("horometroInput").value = "";
+        document.getElementById("nivelInput").value = "";
+        resetExtraObsUI();
+        showStep(2);
+      });
+
+      populateEquipmentSelect();
+      loadCatalog();
+    });
+  </script>
+</body>
+</html>

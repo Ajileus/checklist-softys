@@ -1481,7 +1481,7 @@
           const num = Number(fileInp.dataset.num);
           const file = e.target.files?.[0];
           if (!file) return;
-          const b64 = await compressImage(file, 640, 0.55);
+          const b64 = await compressImage(file, 420, 0.42);
           responses[num].photoBase64 = b64;
           document.getElementById(`itemPhotoImg_${num}`).src = b64;
           document.getElementById(`itemPhotoWrap_${num}`).classList.remove("hidden");
@@ -2099,7 +2099,7 @@
       showStep(4);
     }
 
-    function compressImage(file, maxWidth = 640, quality = 0.55) {
+    function compressImage(file, maxWidth = 420, quality = 0.42) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -2179,7 +2179,7 @@
       document.getElementById("generalPhotoInput").addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        generalPhotoBase64 = await compressImage(file, 640, 0.55);
+        generalPhotoBase64 = await compressImage(file, 420, 0.42);
         document.getElementById("generalPhotoPreviewImg").src = generalPhotoBase64;
         document.getElementById("generalPhotoPreviewWrap").classList.remove("hidden");
       });
